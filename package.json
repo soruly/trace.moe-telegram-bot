@@ -31,8 +31,8 @@
   "devDependencies": {
     "@effect-ak/tg-bot-api": "^1.14.1",
     "@types/node": "^26.6.11",
-    "oxfmt": "^0.80.0",
-    "oxlint": "^1.95.0"
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0"
   },
   "engines": {
     "node": ">=24"
