@@ -10,6 +10,7 @@ import type {
   Message,
   PhotoSize,
   ExternalReplyInfo,
+  RichBlock,
 } from "@effect-ak/tg-bot-api";
 
 import { TELEGRAM_API, TELEGRAM_TOKEN } from "./config.ts";
@@ -160,7 +161,28 @@ export const getImageUrlFromPhotoSize = async (photoSize: PhotoSize) => {
   return false;
 };
 
+const flattenRichBlock = (block: RichBlock): RichBlock[] => {
+  if ("blocks" in block) {
+    return block.blocks.flatMap(flattenRichBlock);
+  }
+  return [block];
+};
+
 export const getImageFromMessage = async (message: Message | ExternalReplyInfo) => {
+  if ("rich_message" in message) {
+    const media = message.rich_message?.blocks
+      .flatMap(flattenRichBlock)
+      .find((a) => a.type === "animation" || a.type === "photo" || a.type === "video");
+    if (media !== undefined) {
+      if (media.type === "animation" && media.animation.thumbnail) {
+        return await getImageUrlFromPhotoSize(media.animation.thumbnail);
+      } else if (media.type === "photo" && media.photo.length > 0) {
+        return await getImageUrlFromPhotoSize(media.photo[media.photo.length - 1]);
+      } else if (media.type === "video" && media.video.thumbnail) {
+        return await getImageUrlFromPhotoSize(media.video.thumbnail);
+      }
+    }
+  }
   if (message.photo && message.photo.length > 0) {
     return await getImageUrlFromPhotoSize(message.photo[message.photo.length - 1]);
   }
